@@ -16,18 +16,47 @@ export type CalendarInput = {
 
 export type CalendarEvent =
   | { allDay: true; start: string; end: string } // YYYYMMDD, end is exclusive
-  | { allDay: false; start: string; end: string }; // YYYYMMDDTHHMMSS, floating local time
+  | { allDay: false; start: string; end: string }; // YYYYMMDDTHHMMSSZ, UTC
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
 const hms = (d: Date) => `${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00`;
 
+/** How far `timeZone`'s wall clock is ahead of UTC at instant `t`, in ms. */
+function zoneOffset(t: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(new Date(t));
+  const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((x) => x.type === type)!.value);
+  return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second")) - t;
+}
+
+/**
+ * The UTC instant at which `timeZone`'s clock shows this date and time. The
+ * second pass corrects the offset when the first guess lands across a DST
+ * change. A time the clock skips at spring-forward (2:30 AM) lands an hour
+ * earlier, on standard time.
+ */
+export function zonedTimeToUtc(y: number, m: number, d: number, h: number, min: number, timeZone: string): Date {
+  const wall = Date.UTC(y, m - 1, d, h, min);
+  const first = wall - zoneOffset(wall, timeZone);
+  return new Date(wall - zoneOffset(first, timeZone));
+}
+
 /**
  * When the event starts and ends. A time the countdown can read (`6:30 PM`)
- * gives a timed event in the viewer's local time; anything else becomes an
- * all-day event rather than a guess. UTC arithmetic keeps DST out of the sums.
+ * is taken as wall-clock time in `timeZone` (the host's APP_TIMEZONE) and
+ * returned in UTC, so a guest in another zone sees the right moment. Anything
+ * else becomes an all-day event rather than a guess.
  */
-export function eventWindow(eventDate: string, eventTime: string | null): CalendarEvent | null {
+export function eventWindow(eventDate: string, eventTime: string | null, timeZone: string): CalendarEvent | null {
   const p = parseIsoDate(eventDate);
   if (!p) return null;
   const clock = parseEventTime(eventTime);
@@ -35,9 +64,9 @@ export function eventWindow(eventDate: string, eventTime: string | null): Calend
     const next = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
     return { allDay: true, start: ymd(new Date(Date.UTC(p.y, p.m - 1, p.d))), end: ymd(next) };
   }
-  const start = new Date(Date.UTC(p.y, p.m - 1, p.d, clock.h, clock.m));
-  const end = new Date(Date.UTC(p.y, p.m - 1, p.d, clock.h + DEFAULT_DURATION_HOURS, clock.m));
-  return { allDay: false, start: `${ymd(start)}T${hms(start)}`, end: `${ymd(end)}T${hms(end)}` };
+  const start = zonedTimeToUtc(p.y, p.m, p.d, clock.h, clock.m, timeZone);
+  const end = new Date(start.getTime() + DEFAULT_DURATION_HOURS * 3600 * 1000);
+  return { allDay: false, start: `${ymd(start)}T${hms(start)}Z`, end: `${ymd(end)}T${hms(end)}Z` };
 }
 
 function location(i: CalendarInput): string {
@@ -50,8 +79,8 @@ function details(i: CalendarInput, url: string | null): string {
     .join("\n\n");
 }
 
-export function googleCalendarUrl(i: CalendarInput, url: string | null): string | null {
-  const w = eventWindow(i.eventDate, i.eventTime);
+export function googleCalendarUrl(i: CalendarInput, url: string | null, timeZone: string): string | null {
+  const w = eventWindow(i.eventDate, i.eventTime, timeZone);
   if (!w) return null;
   const q = new URLSearchParams({
     action: "TEMPLATE",
@@ -90,8 +119,14 @@ function fold(line: string): string {
   return out.join("\r\n ");
 }
 
-export function buildIcs(i: CalendarInput, uid: string, url: string | null, now: Date = new Date()): string | null {
-  const w = eventWindow(i.eventDate, i.eventTime);
+export function buildIcs(
+  i: CalendarInput,
+  uid: string,
+  url: string | null,
+  timeZone: string,
+  now: Date = new Date(),
+): string | null {
+  const w = eventWindow(i.eventDate, i.eventTime, timeZone);
   if (!w) return null;
   const stamp = `${ymd(now)}T${hms(now)}Z`;
   const when = w.allDay

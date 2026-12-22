@@ -7,7 +7,17 @@ import { buildIcs, googleCalendarUrl, type CalendarInput } from "@/lib/calendar"
 import type { Palette } from "@/lib/themes";
 
 /** Google Calendar link plus a .ics download (Apple Calendar, Outlook). Hidden once the day has passed. */
-export function AddToCalendar({ invite, slug, palette: p }: { invite: CalendarInput; slug: string; palette: Palette }) {
+export function AddToCalendar({
+  invite,
+  slug,
+  timeZone,
+  palette: p,
+}: {
+  invite: CalendarInput;
+  slug: string;
+  timeZone: string; // APP_TIMEZONE: the event's time is the host's local time
+  palette: Palette;
+}) {
   const [upcoming, setUpcoming] = useState(false);
   // After mount so the server HTML and the first client render match.
   useEffect(() => setUpcoming(invite.eventDate >= todayIso()), [invite.eventDate]);
@@ -16,12 +26,12 @@ export function AddToCalendar({ invite, slug, palette: p }: { invite: CalendarIn
   const pageUrl = () => `${window.location.origin}/i/${slug}`;
 
   function openGoogle() {
-    const href = googleCalendarUrl(invite, pageUrl());
+    const href = googleCalendarUrl(invite, pageUrl(), timeZone);
     if (href) window.open(href, "_blank", "noopener,noreferrer");
   }
 
   function downloadIcs() {
-    const ics = buildIcs(invite, `${slug}@yesly`, pageUrl());
+    const ics = buildIcs(invite, `${slug}@yesly`, pageUrl(), timeZone);
     if (!ics) return;
     const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
     const a = document.createElement("a");
