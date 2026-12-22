@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildIcs, eventWindow, googleCalendarUrl, zonedTimeToUtc, type CalendarInput } from "@/lib/calendar";
+import { buildIcs, eventWindow, googleCalendarUrl, type CalendarInput } from "@/lib/calendar";
+import { zonedTimeToUtc } from "@/lib/dates";
 
 const TZ = "America/Chicago";
 

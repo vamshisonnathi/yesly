@@ -46,7 +46,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, migrate, tests and `npm au
   - A colliding reply only updates when it carries that row's `edit_token`. Otherwise the API returns 409.
   - The browser generates the token on a guest's first reply and stores it in localStorage under `yesly:rsvp:<slug>`.
 - **Public invite JSON never exposes `hostPhone` or the guest list.** A draft returns 404.
-- **Dates:** `event_date` and `rsvp_deadline` are DATE columns, read and written through `dates.ts` (UTC parts, no `new Date("YYYY-MM-DD")`). `APP_TIMEZONE` decides "today", and Add to calendar reads the event time as wall-clock time in that zone (sent as UTC, see `zonedTimeToUtc` in `calendar.ts`). The countdown still uses the guest's device clock. The reply-by date must be ≤ the event date, checked both in Zod and on edit against the stored date.
+- **Dates:** `event_date` and `rsvp_deadline` are DATE columns, read and written through `dates.ts` (UTC parts, no `new Date("YYYY-MM-DD")`). `APP_TIMEZONE` decides "today", and Add to calendar reads the event time as wall-clock time in that zone (sent as UTC). The countdown counts to the same instant, and its "Today" is the host's today. Both use `zonedTimeToUtc` in `dates.ts`. The reply-by date must be ≤ the event date, checked both in Zod and on edit against the stored date.
 - **The time field is free text.** `parseEventTime` refuses a bare `6:30` (AM or PM is ambiguous). The countdown and calendar fall back to "no time" or all-day rather than guessing.
 - **Photos:**
   - Stored as bytea, max 4 MiB, MIME checked by magic bytes.

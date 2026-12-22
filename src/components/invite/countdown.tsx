@@ -12,17 +12,19 @@ import type { Palette } from "@/lib/themes";
 export function Countdown({
   eventDate,
   eventTime,
+  timeZone,
   palette,
 }: {
   eventDate: string;
   eventTime: string | null;
+  timeZone: string; // APP_TIMEZONE: the event's date and time are the host's
   palette: Palette;
 }) {
   const [now, setNow] = useState<Date | null>(null); // null on the server: no hydration mismatch
 
   useEffect(() => setNow(new Date()), []);
 
-  const state = now ? countdownState(eventDate, eventTime, now) : null;
+  const state = now ? countdownState(eventDate, eventTime, now, timeZone) : null;
   const ticking = state?.kind === "ticking";
 
   useEffect(() => {

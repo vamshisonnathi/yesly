@@ -57,7 +57,7 @@ Only two variables are required. See [`.env.example`](.env.example) for the full
 | `ADMIN_PASSWORD` | yes | Password for `/admin` (8+ chars). Changing it signs everyone out. |
 | `SITE_NAME` | | Business name in the card footer. |
 | `INSTAGRAM_URL`, `FACEBOOK_URL`, `WEBSITE_URL` | | Footer links. |
-| `APP_TIMEZONE` | | e.g. `America/Chicago`. Decides when a reply-by date has passed, and which time zone the event time is in for **Add to calendar**. Default `UTC`. |
+| `APP_TIMEZONE` | | e.g. `America/Chicago`. Decides when a reply-by date has passed, and which time zone the event time is in for the countdown and **Add to calendar**. Default `UTC`. |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | | Turns on a WhatsApp ping to the host for the first 10 replies ([Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api)). |
 | `DEFAULT_COUNTRY_CODE` | | Country code added to host phone numbers entered without one. Default `1`. |
 | `WHATSAPP_TEMPLATE` | | An approved template with 4 body params (title, guest, answer, headcount). Without one, WhatsApp only delivers to hosts who messaged your number in the last 24 h. |
@@ -120,7 +120,7 @@ GitHub Actions runs lint, typecheck, migrations, the tests and `npm audit` on ev
 - Counts are always computed from the replies and never stored as counters. Headcount includes the guest, and a *no* always has headcount 0.
 - Photos live in the database (bytea). The browser resizes them to 1600 px before upload because Vercel caps request bodies at 4.5 MB. Each photo is served with an `ETag` (md5 computed in Postgres) and `Cache-Control: no-cache`, so a swapped photo shows up right away at the same URL and an unchanged one costs an empty 304.
 - The browser builds the calendar entry itself, without a server call. If it can read the time field (`6:30 PM`), the event lasts 2 hours, starting at that time in `APP_TIMEZONE`. The calendar gets it in UTC, so a guest in another time zone sees it at the right moment in their own time. If it can't (empty, `6:30` without AM/PM, "Evening"), it makes an all-day event instead of guessing. The button disappears once the event day has passed.
-- The time field is free text, so the countdown reads it with a regex that handles `6: 30 PM`, `7:15 p.m.`, `18:30`, `6:30 PM - 9 PM`, and text in other scripts. It refuses a bare `6:30`, which could be morning or evening. The countdown is recomputed from the clock every second.
+- The time field is free text, so the countdown reads it with a regex that handles `6: 30 PM`, `7:15 p.m.`, `18:30`, `6:30 PM - 9 PM`, and text in other scripts. It refuses a bare `6:30`, which could be morning or evening. The time is taken in `APP_TIMEZONE`, so a guest in another country counts down to the real start, and "Today" or "Tomorrow" follow the host's calendar. The countdown is recomputed from the clock every second.
 - The guest card uses inline styles so admin CSS can't leak into it. Every theme passes WCAG AA contrast, and `tests/themes.test.ts` checks it.
 
 ## Contributing

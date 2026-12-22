@@ -68,3 +68,31 @@ export function todayInZone(timeZone: string, now: Date = new Date()): string {
   // en-CA formats as YYYY-MM-DD.
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
+
+/** How far `timeZone`'s wall clock is ahead of UTC at instant `t`, in ms. */
+function zoneOffset(t: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(new Date(t));
+  const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((x) => x.type === type)!.value);
+  return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second")) - t;
+}
+
+/**
+ * The UTC instant at which `timeZone`'s clock shows this date and time. The
+ * second pass corrects the offset when the first guess lands across a DST
+ * change. A time the clock skips at spring-forward (2:30 AM) lands an hour
+ * earlier, on standard time.
+ */
+export function zonedTimeToUtc(y: number, m: number, d: number, h: number, min: number, timeZone: string): Date {
+  const wall = Date.UTC(y, m - 1, d, h, min);
+  const first = wall - zoneOffset(wall, timeZone);
+  return new Date(wall - zoneOffset(first, timeZone));
+}

@@ -1,4 +1,4 @@
-import { localDate, parseIsoDate } from "@/lib/dates";
+import { parseIsoDate, todayInZone, zonedTimeToUtc } from "@/lib/dates";
 
 /**
  * `event_time` is free text printed verbatim on the card. To count down to the
@@ -76,17 +76,24 @@ export type Countdown =
   | { kind: "days"; label: string }
   | null;
 
-/** Decide what the countdown box shows. Recomputed from the clock on every tick. */
-export function countdownState(eventDateIso: string, eventTime: string | null, now: Date): Countdown {
-  if (!parseIsoDate(eventDateIso)) return null;
-  const day = localDate(eventDateIso);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const dayDiff = Math.round((day.getTime() - today.getTime()) / 86_400_000);
+/**
+ * Decide what the countdown box shows. Recomputed from the clock on every tick.
+ * The event's date and time are the host's, in `timeZone` (APP_TIMEZONE), so a
+ * guest in another zone counts down to the same moment, and "Today" means the
+ * host's today.
+ */
+export function countdownState(eventDateIso: string, eventTime: string | null, now: Date, timeZone: string): Countdown {
+  const day = parseIsoDate(eventDateIso);
+  if (!day) return null;
+  const today = parseIsoDate(todayInZone(timeZone, now))!;
+  const dayDiff = Math.round(
+    (Date.UTC(day.y, day.m - 1, day.d) - Date.UTC(today.y, today.m - 1, today.d)) / 86_400_000,
+  );
   if (dayDiff < 0) return null;
 
   const clock = parseEventTime(eventTime);
   if (clock) {
-    const target = new Date(day.getFullYear(), day.getMonth(), day.getDate(), clock.h, clock.m).getTime();
+    const target = zonedTimeToUtc(day.y, day.m, day.d, clock.h, clock.m, timeZone).getTime();
     if (target > now.getTime()) return { kind: "ticking", target };
     return dayDiff === 0 ? { kind: "now" } : null;
   }

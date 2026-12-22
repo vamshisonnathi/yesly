@@ -29,28 +29,40 @@ describe("parseEventTime", () => {
 });
 
 describe("countdownState", () => {
-  const now = new Date(2027, 0, 10, 12, 0, 0); // Jan 10 2027, noon local
+  const TZ = "America/Chicago";
+  const now = new Date("2027-01-10T18:00:00Z"); // Jan 10 2027, noon in Chicago (CST, UTC-6)
 
-  it("ticks toward a readable future time", () => {
-    const s2 = countdownState("2027-01-11", "2:10 PM", now);
-    expect(s2).toEqual({ kind: "ticking", target: new Date(2027, 0, 11, 14, 10).getTime() });
+  it("ticks toward a readable future time in the host's zone", () => {
+    const s2 = countdownState("2027-01-11", "2:10 PM", now, TZ);
+    expect(s2).toEqual({ kind: "ticking", target: Date.parse("2027-01-11T20:10:00Z") });
     if (s2?.kind === "ticking") expect(formatRemaining(s2.target - now.getTime())).toBe("1 day 2 hrs 10 mins 0 secs");
   });
+  it("counts to the same moment whatever the guest's zone, with the host's offset", () => {
+    expect(countdownState("2027-01-11", "6:30 PM", now, "Asia/Kolkata")).toEqual({
+      kind: "ticking",
+      target: Date.parse("2027-01-11T13:00:00Z"),
+    });
+  });
   it("happening now once started today", () => {
-    expect(countdownState("2027-01-10", "11 AM", now)).toEqual({ kind: "now" });
+    expect(countdownState("2027-01-10", "11 AM", now, TZ)).toEqual({ kind: "now" });
   });
   it("falls back to days without a readable time", () => {
-    expect(countdownState("2027-01-14", "6:30", now)).toEqual({ kind: "days", label: "4 days to go" });
-    expect(countdownState("2027-01-11", null, now)).toEqual({ kind: "days", label: "Tomorrow" });
-    expect(countdownState("2027-01-10", "evening", now)).toEqual({ kind: "days", label: "Today" });
+    expect(countdownState("2027-01-14", "6:30", now, TZ)).toEqual({ kind: "days", label: "4 days to go" });
+    expect(countdownState("2027-01-11", null, now, TZ)).toEqual({ kind: "days", label: "Tomorrow" });
+    expect(countdownState("2027-01-10", "evening", now, TZ)).toEqual({ kind: "days", label: "Today" });
   });
   it("disappears once the date is past", () => {
-    expect(countdownState("2027-01-09", "6 PM", now)).toBeNull();
-    expect(countdownState("2027-01-09", null, now)).toBeNull();
+    expect(countdownState("2027-01-09", "6 PM", now, TZ)).toBeNull();
+    expect(countdownState("2027-01-09", null, now, TZ)).toBeNull();
   });
-  it("uses local dates, not UTC", () => {
-    // new Date("2027-01-10") would be Jan 9 west of Greenwich.
-    expect(countdownState("2027-01-10", null, new Date(2027, 0, 10, 23, 59))).toEqual({ kind: "days", label: "Today" });
+  it("uses the host's date, not UTC or the guest's", () => {
+    // 9 PM Jan 10 in Chicago is already Jan 11 in UTC and in India.
+    const late = new Date("2027-01-11T03:00:00Z");
+    expect(countdownState("2027-01-10", null, late, TZ)).toEqual({ kind: "days", label: "Today" });
+    expect(countdownState("2027-01-10", "11:30 PM", late, TZ)).toEqual({
+      kind: "ticking",
+      target: Date.parse("2027-01-11T05:30:00Z"),
+    });
   });
 });
 

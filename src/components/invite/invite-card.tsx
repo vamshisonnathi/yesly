@@ -154,7 +154,7 @@ export function InviteCard({
             )}
           </div>
 
-          {!preview && <Countdown eventDate={invite.eventDate} eventTime={invite.eventTime} palette={p} />}
+          {!preview && <Countdown eventDate={invite.eventDate} eventTime={invite.eventTime} timeZone={site.timeZone} palette={p} />}
           {!preview && invite.slug && <AddToCalendar invite={invite} slug={invite.slug} timeZone={site.timeZone} palette={p} />}
 
           {invite.message && (
