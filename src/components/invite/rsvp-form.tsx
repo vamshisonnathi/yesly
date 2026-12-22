@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, CircleHelp, Minus, Plus, X, type LucideIcon } from "lucide-react";
 import { MAX_HEADCOUNT, type RsvpResponse } from "@/lib/constants";
 import { formatShortDate } from "@/lib/dates";
 import type { PublicRsvp } from "@/lib/invites";
@@ -11,10 +11,12 @@ import type { Palette } from "@/lib/themes";
 
 const storageKey = (slug: string) => `yesly:rsvp:${slug}`;
 
-const CHOICES: { value: RsvpResponse; label: string }[] = [
-  { value: "yes", label: "I'll be there" },
-  { value: "no", label: "Can't make it" },
-  { value: "maybe", label: "Maybe" },
+const DISPLAY_FONT = "var(--font-display), Georgia, 'Times New Roman', serif";
+
+const CHOICES: { value: RsvpResponse; label: string; icon: LucideIcon }[] = [
+  { value: "yes", label: "I'll be there", icon: Check },
+  { value: "no", label: "Can't make it", icon: X },
+  { value: "maybe", label: "Maybe", icon: CircleHelp },
 ];
 
 const THANKS: Record<RsvpResponse, string> = {
@@ -139,8 +141,8 @@ export function RsvpForm({
     minHeight: 48,
     fontSize: 16, // < 16px makes iOS Safari zoom on focus
     padding: "10px 14px",
-    borderRadius: 12,
-    border: `1px solid ${p.border}`,
+    borderRadius: 14,
+    border: `1.5px solid ${p.border}`,
     background: p.card,
     color: p.ink,
     boxShadow: "none",
@@ -159,7 +161,7 @@ export function RsvpForm({
   if (closed && !saved) {
     return (
       <div style={{ textAlign: "center", padding: "6px 0", color: p.ink }}>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: p.accent }}>Replies are closed</h2>
+        <h2 style={{ margin: 0, fontFamily: DISPLAY_FONT, fontSize: 24, fontWeight: 600, color: p.accent }}>Replies are closed</h2>
         <p style={{ margin: "6px 0 0", fontSize: 15, color: p.muted }}>
           The host is no longer taking replies for this event.
         </p>
@@ -178,8 +180,9 @@ export function RsvpForm({
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.2 }}
           noValidate
+          style={{ textAlign: "left" }}
         >
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, textAlign: "center", color: p.accent }}>
+          <h2 style={{ margin: 0, fontFamily: DISPLAY_FONT, fontSize: 26, fontWeight: 600, textAlign: "center", color: p.accent }}>
             {editing ? "Change your reply" : "Will you be joining?"}
           </h2>
           {rsvpDeadline && !editing && (
@@ -195,29 +198,39 @@ export function RsvpForm({
           >
             {choices.map((c) => {
               const on = response === c.value;
+              const Icon = c.icon;
               return (
-                <button
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
                   key={c.value}
                   type="button"
                   role="radio"
                   aria-checked={on}
                   onClick={() => setResponse(c.value)}
                   style={{
-                    minHeight: 56,
-                    padding: "8px 6px",
-                    borderRadius: 14,
+                    minHeight: 76,
+                    padding: "10px 6px",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    borderRadius: 16,
                     border: `2px solid ${on ? p.button : p.border}`,
                     background: on ? p.button : p.chip,
                     color: on ? p.buttonInk : p.chipInk,
-                    fontSize: 15,
+                    fontSize: 14.5,
                     fontWeight: 700,
                     cursor: "pointer",
                     fontFamily: "inherit",
                     lineHeight: 1.2,
+                    boxShadow: on ? `0 10px 22px -12px ${p.button}` : "none",
+                    transition: "background .2s, border-color .2s, box-shadow .2s",
                   }}
                 >
+                  <Icon size={20} strokeWidth={2.4} aria-hidden />
                   {c.label}
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -315,14 +328,16 @@ export function RsvpForm({
             disabled={busy || preview}
             style={{
               width: "100%",
-              minHeight: 52,
-              marginTop: 18,
-              borderRadius: 14,
+              minHeight: 54,
+              marginTop: 20,
+              borderRadius: 999,
               border: "none",
               background: p.button,
               color: p.buttonInk,
               fontSize: 17,
               fontWeight: 700,
+              letterSpacing: "0.01em",
+              boxShadow: `0 14px 28px -14px ${p.button}`,
               cursor: busy ? "wait" : "pointer",
               opacity: busy ? 0.75 : 1,
               fontFamily: "inherit",
@@ -374,7 +389,7 @@ export function RsvpForm({
           >
             <Check size={28} aria-hidden />
           </div>
-          <h2 style={{ margin: 0, fontSize: 21, fontWeight: 700, color: p.accent }}>
+          <h2 style={{ margin: 0, fontFamily: DISPLAY_FONT, fontSize: 26, fontWeight: 600, color: p.accent }}>
             Thanks, {saved!.guestName.split(" ")[0]}!
           </h2>
           <p style={{ margin: "6px 0 0", fontSize: 16, color: p.ink }}>{THANKS[saved!.response]}</p>
@@ -390,8 +405,8 @@ export function RsvpForm({
               style={{
                 minHeight: 48,
                 marginTop: 14,
-                padding: "0 20px",
-                borderRadius: 12,
+                padding: "0 22px",
+                borderRadius: 999,
                 border: `1px solid ${p.border}`,
                 background: p.chip,
                 color: p.chipInk,

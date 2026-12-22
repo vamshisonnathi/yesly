@@ -16,8 +16,22 @@ export type Effect =
   | "flowers"
   | "diyas";
 
+/** Hand-drawn decoration at the top of the card (src/components/invite/theme-art.tsx). */
+export type Art =
+  | "flourish"
+  | "holly"
+  | "toran"
+  | "lights"
+  | "bunting"
+  | "floral"
+  | "moon"
+  | "splash"
+  | "lotus"
+  | "bells";
+
 export type Palette = {
   label: string;
+  art: Art;
   effect?: Effect; // animated layer over the card; festive themes only
   page: string; // page background behind the card
   card: string;
@@ -35,6 +49,7 @@ export type Palette = {
 export const PALETTES: Record<Theme, Palette> = {
   marigold: {
     label: "Marigold",
+    art: "flourish",
     page: "#fdf3e1",
     card: "#fffaf0",
     ink: "#3b2a12",
@@ -49,6 +64,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   rose: {
     label: "Rose",
+    art: "flourish",
     page: "#fdecef",
     card: "#fff7f8",
     ink: "#3f1a24",
@@ -63,6 +79,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   indigo: {
     label: "Indigo",
+    art: "flourish",
     page: "#e9ebfb",
     card: "#f7f8ff",
     ink: "#1e1b4b",
@@ -77,6 +94,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   emerald: {
     label: "Emerald",
+    art: "flourish",
     page: "#e3f5ec",
     card: "#f5fcf8",
     ink: "#0f2e22",
@@ -91,6 +109,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   midnight: {
     label: "Midnight",
+    art: "flourish",
     page: "#0b1020",
     card: "#141a2e",
     ink: "#eef1fb",
@@ -105,6 +124,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   cream: {
     label: "Cream",
+    art: "flourish",
     page: "#f6f1e7",
     card: "#fffdf8",
     ink: "#2b2620",
@@ -116,8 +136,10 @@ export const PALETTES: Record<Theme, Palette> = {
     chipInk: "#2b2620",
     border: "#e4dac6",
     swatch: "#e7dcc4",
-  },  christmas: {
+  },
+  christmas: {
     label: "Christmas",
+    art: "holly",
     effect: "snow",
     page: "#0a2a1f",
     card: "#0f3a2b",
@@ -133,6 +155,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   diwali: {
     label: "Diwali",
+    art: "toran",
     effect: "fireworks",
     page: "#1a0f2e",
     card: "#24163d",
@@ -148,6 +171,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   holiday: {
     label: "Holiday",
+    art: "lights",
     effect: "confetti",
     page: "#fbf6ea",
     card: "#fffdf7",
@@ -163,6 +187,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   birthday: {
     label: "Birthday",
+    art: "bunting",
     effect: "balloons",
     page: "#fff1f7",
     card: "#ffffff",
@@ -178,6 +203,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   wedding: {
     label: "Wedding",
+    art: "floral",
     effect: "petals",
     page: "#f8efea",
     card: "#fffcfa",
@@ -193,6 +219,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   halloween: {
     label: "Halloween",
+    art: "moon",
     effect: "bats",
     page: "#1d1426",
     card: "#241a1f",
@@ -205,8 +232,10 @@ export const PALETTES: Record<Theme, Palette> = {
     chipInk: "#f8eee4",
     border: "#3f3028",
     swatch: "#ff7a00",
-  },  holi: {
+  },
+  holi: {
     label: "Holi",
+    art: "splash",
     effect: "colors",
     page: "#fffdf5",
     card: "#ffffff",
@@ -222,6 +251,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   pooja: {
     label: "Pooja",
+    art: "lotus",
     effect: "flowers",
     page: "#4a0d17",
     card: "#5c1220",
@@ -237,6 +267,7 @@ export const PALETTES: Record<Theme, Palette> = {
   },
   aarti: {
     label: "Aarti",
+    art: "bells",
     effect: "diyas",
     page: "#1f1208",
     card: "#2a1a0d",

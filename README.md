@@ -34,9 +34,9 @@ Then open http://localhost:3000/admin. Postgres runs in the same compose file, a
 ## Features
 
 - Invitations have a title, date, time, venue, address, message, host name and phone, and an optional photo. Each one is a *draft* (hidden), *live* or *closed*, and a live invitation closes by itself after its reply-by date.
-- There are 15 themes. Six are plain colours (Marigold, Rose, Indigo, Emerald, Midnight, Cream) and nine are festive with animated effects (Christmas, Diwali, Holiday, Birthday, Wedding, Halloween, Holi, Pooja, Aarti). All of them meet WCAG AA contrast.
+- There are 15 themes. Six are plain colours (Marigold, Rose, Indigo, Emerald, Midnight, Cream) and nine are festive with animated effects (Christmas, Diwali, Holiday, Birthday, Wedding, Halloween, Holi, Pooja, Aarti). Each festive theme has its own drawn header (a holly garland, a marigold toran, temple bells, string lights and so on). The plain ones get a printed-card frame with flowing lines behind it. All of them meet WCAG AA contrast.
 - Guests answer yes, no or maybe (you can turn maybe off) and can add a headcount and a note. They can change their reply later from the same phone.
-- The guest card shows a countdown to the event, an "Open in Maps" link and footer links to your Instagram, Facebook and website. Guests can add the event to Google Calendar, or download a `.ics` file for Apple Calendar and Outlook. Shared links show a WhatsApp preview with the photo.
+- The guest card shows a ticket-style date block, a flip-tile countdown to the event, an "Open in Maps" link and footer links to your Instagram, Facebook and website. Guests can add the event to Google Calendar, or download a `.ics` file for Apple Calendar and Outlook. Shared links show a WhatsApp preview with the photo.
 - The host dashboard shows live counts, how many guests are coming and the full guest list. From there you can close or hide an invitation, edit its details (the link stays the same), delete replies, and replace or remove the photo.
 - WhatsApp alerts are optional. The host gets a ping for each of the first 10 replies, then a daily digest.
 - You can deploy with one click to Vercel (with Neon), or run Docker Compose with its own Postgres.
@@ -122,6 +122,7 @@ GitHub Actions runs lint, typecheck, migrations, the tests and `npm audit` on ev
 - The browser builds the calendar entry itself, without a server call. If it can read the time field (`6:30 PM`), the event lasts 2 hours, starting at that time in `APP_TIMEZONE`. The calendar gets it in UTC, so a guest in another time zone sees it at the right moment in their own time. If it can't (empty, `6:30` without AM/PM, "Evening"), it makes an all-day event instead of guessing. The button disappears once the event day has passed.
 - The time field is free text, so the countdown reads it with a regex that handles `6: 30 PM`, `7:15 p.m.`, `18:30`, `6:30 PM - 9 PM`, and text in other scripts. It refuses a bare `6:30`, which could be morning or evening. The time is taken in `APP_TIMEZONE`, so a guest in another country counts down to the real start, and "Today" or "Tomorrow" follow the host's calendar. The countdown is recomputed from the clock every second.
 - The guest card uses inline styles so admin CSS can't leak into it. Every theme passes WCAG AA contrast, and `tests/themes.test.ts` checks it.
+- Header art is inline SVG in `theme-art.tsx`, animated with Motion and still under reduced motion. Titles use Fraunces and the "invites you" line uses Dancing Script, both loaded through `next/font`. The flowing lines behind plain themes are Kokonut UI's Background Paths.
 
 ## Contributing
 

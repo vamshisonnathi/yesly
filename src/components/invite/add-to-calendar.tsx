@@ -50,7 +50,7 @@ export function AddToCalendar({
     gap: 6,
     minHeight: 44,
     padding: "0 14px",
-    borderRadius: 12,
+    borderRadius: 999,
     border: `1px solid ${p.border}`,
     background: p.chip,
     color: p.chipInk,
@@ -60,13 +60,16 @@ export function AddToCalendar({
   };
 
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-      <button type="button" onClick={openGoogle} style={btn}>
-        <CalendarPlus size={16} aria-hidden /> Google Calendar
-      </button>
-      <button type="button" onClick={downloadIcs} style={btn}>
-        <CalendarPlus size={16} aria-hidden /> Apple / Outlook
-      </button>
+    <div style={{ marginTop: 16 }}>
+      <div style={{ fontSize: 12, letterSpacing: "0.16em", fontWeight: 700, color: p.accent }}>ADD TO CALENDAR</div>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 8 }}>
+        <button type="button" onClick={openGoogle} style={btn} aria-label="Add to Google Calendar">
+          <CalendarPlus size={16} aria-hidden /> Google
+        </button>
+        <button type="button" onClick={downloadIcs} style={btn} aria-label="Add to Apple Calendar or Outlook">
+          <CalendarPlus size={16} aria-hidden /> Apple / Outlook
+        </button>
+      </div>
     </div>
   );
 }

@@ -31,7 +31,8 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, migrate, tests and `npm au
   - `rate-limit.ts`: Postgres counters, `clientIp`, auth lockout
   - `themes.ts`, `constants.ts`, `event-time.ts`, `calendar.ts`, `dates.ts`, `whatsapp.ts`, `notify.ts`
 - `src/app/api/…`: public `invites/[slug]` (GET, image, rsvp, rsvp/[token]); admin `admin/…` (cookie or `Authorization: Bearer <ADMIN_PASSWORD>`); `cron/digest` (Bearer `CRON_SECRET`)
-- `src/components/invite/*`: guest card, which uses inline styles only so admin CSS can't leak in
+- `src/components/invite/*`: guest card, which uses inline styles only so admin CSS can't leak in. Fonts come in as CSS variables from `layout.tsx` (`--font-display` Fraunces, `--font-script` Dancing Script).
+- `src/components/kokonutui/*`: Kokonut UI registry output (Background Paths behind plain themes). Treat like `ui/`.
 - `src/components/admin/*`: admin UI (shadcn)
 - `src/components/ui/*`: shadcn-generated, don't hand-edit
 - `tests/`
@@ -69,9 +70,10 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, migrate, tests and `npm au
 ## Adding a theme
 1. Add the id to `THEMES` in `src/lib/constants.ts`.
 2. Add a palette to `PALETTES` in `src/lib/themes.ts`.
-   - `tests/themes.test.ts` enforces ≥ 4.5:1 contrast on ink/card, muted/card, accent/card, button, chip and ink/page.
+   - `tests/themes.test.ts` enforces ≥ 4.5:1 contrast on ink/card, muted/card, accent/card, button, chip, ink/page and ink, muted and accent on chip.
    - A dark page therefore needs a dark card.
    - `swatch` can be any CSS background, gradients included.
+   - `art` is required: pick a header scene from the `Art` union, or add one to `ThemeArt` in `src/components/invite/theme-art.tsx` (inline SVG, `viewBox` 400 wide, Motion only through `useReducedMotion`-aware helpers). Plain themes use `flourish`.
 3. For an animated theme:
    - Set `effect` on the palette.
    - Add the effect name to the `Effect` union.

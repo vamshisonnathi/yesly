@@ -25,6 +25,10 @@ describe("theme contrast (WCAG AA, 4.5:1 for small text)", () => {
       ["button text", p.buttonInk, p.button],
       ["chip text", p.chipInk, p.chip],
       ["ink on page", p.ink, p.page],
+      // The ticket, countdown tiles and footer sit on chip (or a chip/card blend).
+      ["ink on chip", p.ink, p.chip],
+      ["muted on chip", p.muted, p.chip],
+      ["accent on chip", p.accent, p.chip],
     ])(`${t}: %s`, (_label, fg, bg) => {
       expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
     });
