@@ -51,9 +51,9 @@ export async function authLocked(ip: string): Promise<boolean> {
 }
 
 /**
- * Count a wrong password. Only failures count, so a script using the correct
- * password is never throttled. The global counter caps guessing even when a
- * client spoofs its IP.
+ * Count a wrong password. Only failures count, so correct logins never use up
+ * the budget (though a locked IP is refused until the window ends). The global
+ * counter caps guessing even when a client spoofs its IP.
  */
 export async function recordAuthFailure(ip: string): Promise<void> {
   await Promise.all([
@@ -71,8 +71,10 @@ export async function purgeRateHits(): Promise<number> {
  * Client address for rate limiting. `x-forwarded-for` is only trustworthy for
  * the entries your own proxies appended, so:
  *  - on Vercel the platform sets it, and the first entry is the client;
- *  - elsewhere we take the entry TRUSTED_PROXY_HOPS from the right (default 1:
- *    one reverse proxy in front). 0 means "no proxy": headers are ignored.
+ *  - elsewhere we take the entry TRUSTED_PROXY_HOPS from the right. Default 1
+ *    fits one reverse proxy and also no proxy, since Next fills the header with
+ *    the socket address when it is absent. 0 ignores the header: every client
+ *    becomes "unknown" and shares one limit.
  */
 export function clientIp(headers: Headers): string {
   const fwd = headers.get("x-forwarded-for");

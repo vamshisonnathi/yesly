@@ -1,14 +1,14 @@
-# Yesly — project guide for Claude
+# Yesly: project guide for Claude
 
 Open-source event invitations with yes/no/maybe RSVP. The host creates an invitation at `/admin` and gets one link (`/i/<slug>`) to share on WhatsApp. Guests reply without an account. Repo: `vamshisonnathi/yesly`, MIT. The local folder is still named `cinvite`.
 
-User-facing docs live in `README.md` (features, config table, design notes, known limits). Keep it in step with any behaviour change. This file holds what a contributor needs on top of it.
+User-facing docs live in `README.md` (features, config table, design notes, known limits). Keep it in step with any behaviour change. This file covers what a contributor needs beyond that.
 
 ## Stack (pinned, don't upgrade casually)
 - Next.js 15.5 App Router, React 19.1, TypeScript strict. Route handlers take `params: Promise<…>`. `after()` is used for fire-and-forget work.
-- Prisma **7** with the `prisma-client` generator → `src/generated/prisma` (gitignored, built by `postinstall`). Driver adapter `@prisma/adapter-pg`. Datasource URL lives in `prisma.config.ts`, not the schema. Prisma 8 is rc: stay on 7.
+- Prisma 7 with the `prisma-client` generator → `src/generated/prisma` (gitignored, built by `postinstall`). Driver adapter `@prisma/adapter-pg`. Datasource URL lives in `prisma.config.ts`, not the schema. Prisma 8 is rc: stay on 7.
 - Postgres only (Neon on Vercel, `postgres:17` in Docker).
-- Tailwind v4 + shadcn/ui "base-nova" (built on **Base UI**, not Radix: `render={<a/>}` plus `nativeButton={false}` for link buttons). Motion from `motion/react`. Zod 4. jose (HS256 cookie). Vitest 4.
+- Tailwind v4 + shadcn/ui "base-nova" (built on Base UI, not Radix: `render={<a/>}` plus `nativeButton={false}` for link buttons). Motion from `motion/react`. Zod 4. jose (HS256 cookie). Vitest 4.
 
 ## Commands
 ```bash
@@ -31,7 +31,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, migrate, tests and `npm au
   - `rate-limit.ts`: Postgres counters, `clientIp`, auth lockout
   - `themes.ts`, `constants.ts`, `event-time.ts`, `calendar.ts`, `dates.ts`, `whatsapp.ts`, `notify.ts`
 - `src/app/api/…`: public `invites/[slug]` (GET, image, rsvp, rsvp/[token]); admin `admin/…` (cookie or `Authorization: Bearer <ADMIN_PASSWORD>`); `cron/digest` (Bearer `CRON_SECRET`)
-- `src/components/invite/*`: guest card, **inline styles only** so admin CSS can't leak in
+- `src/components/invite/*`: guest card, which uses inline styles only so admin CSS can't leak in
 - `src/components/admin/*`: admin UI (shadcn)
 - `src/components/ui/*`: shadcn-generated, don't hand-edit
 - `tests/`
@@ -59,11 +59,12 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, migrate, tests and `npm au
 - **Failed logins:**
   - Capped at 10 per IP and 100 globally per 10 minutes.
   - Only failures are counted, but a locked IP is refused even with the right password.
+  - Anyone can trip the global cap and block password logins for the rest of the window. Existing sessions survive. The README lists this under Known limits.
 - **Client IP:**
   - On Vercel: `x-vercel-forwarded-for`.
-  - Elsewhere: the `x-forwarded-for` entry `TRUSTED_PROXY_HOPS` from the right. Next fills `x-forwarded-for` with the socket address only when it is absent, so a directly exposed server should use `1`.
+  - Elsewhere: the `x-forwarded-for` entry `TRUSTED_PROXY_HOPS` from the right. Next fills `x-forwarded-for` with the socket address only when it is absent, so a directly exposed server should use `1`. `0` makes every client "unknown" and share one limit: never recommend it.
 - `sendWhatsApp` never throws. A failed notification must never fail a guest's reply.
-- DB `CHECK` constraints cover `status`, `response` and `headcount ≥ 0`. **`theme` is deliberately unconstrained**, so adding a theme needs no migration.
+- DB `CHECK` constraints cover `status`, `response` and `headcount ≥ 0`. `theme` is deliberately unconstrained, so adding a theme needs no migration.
 
 ## Adding a theme
 1. Add the id to `THEMES` in `src/lib/constants.ts`.
@@ -100,7 +101,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, migrate, tests and `npm au
 ## Git workflow
 - `main` is protected by `.github/rulesets/protect-main.json` (once imported on GitHub): PR, 1 code-owner approval (`.github/CODEOWNERS`) and the `test` check. Repo admins can bypass.
 - Work on a feature branch. Commit messages are imperative, under 72 characters, with no trailing period.
-- The `gh` CLI is **not installed** on this machine. Push the branch and give the compare URL: `https://github.com/vamshisonnathi/yesly/compare/main...<branch>?expand=1`.
+- The `gh` CLI isn't installed on this machine. Push the branch and give the compare URL: `https://github.com/vamshisonnathi/yesly/compare/main...<branch>?expand=1`.
 - The git identity for this repo is the GitHub noreply address of `vamshisonnathi` (set locally). Push over the `github-sonnathi` SSH alias.
 
 ## Local testing notes

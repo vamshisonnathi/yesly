@@ -35,7 +35,7 @@ export async function requireAdmin(req: NextRequest): Promise<void> {
   if (await verifySession(cookie)) return;
   const auth = req.headers.get("authorization");
   if (auth?.startsWith("Bearer ")) {
-    // Only wrong passwords count against the budget; the right one is never throttled.
+    // Only wrong passwords count against the budget; a locked IP is refused even with the right one.
     const ip = clientIp(req.headers);
     if (await authLocked(ip)) throw new ApiError(429, "Too many failed attempts. Wait a few minutes.");
     if (passwordMatches(auth.slice(7))) return;

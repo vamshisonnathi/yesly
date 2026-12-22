@@ -28,7 +28,7 @@ services:
       # Optional. Without it the app generates a session key and stores it in the database.
       # To use your own: AUTH_SECRET=$(openssl rand -base64 32)
       AUTH_SECRET: ${AUTH_SECRET:-}
-      # Reverse proxies in front of the app (picks the client IP from x-forwarded-for). 0 = none.
+      # Proxies in front of the app; 1 also fits no proxy. 0 makes all guests share one rate limit.
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
       CRON_SECRET: ${CRON_SECRET:-}
       SITE_NAME: ${SITE_NAME:-Yesly}
