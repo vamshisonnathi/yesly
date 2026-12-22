@@ -4,7 +4,7 @@ Event invitations with **yes / no / maybe** RSVP. Make an invitation, get one li
 
 It does RSVP only. There is no card designer.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvamshisonnathi%2Fyesly&project-name=yesly&repository-name=yesly&env=ADMIN_PASSWORD&envDescription=Password%20for%20the%20admin%20panel%20at%20%2Fadmin%20%288%2B%20characters%29&envLink=https%3A%2F%2Fgithub.com%2Fvamshisonnathi%2Fyesly%23configuration&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvamshisonnathi%2Fyesly&project-name=yesly&repository-name=yesly&env=ADMIN_PASSWORD,APP_TIMEZONE&envDefaults=%7B%22APP_TIMEZONE%22%3A%22UTC%22%7D&envDescription=ADMIN_PASSWORD%3A%20password%20for%20%2Fadmin%20%288%2B%20characters%29.%20APP_TIMEZONE%3A%20your%20time%20zone%2C%20e.g.%20America%2FChicago%2C%20Europe%2FLondon%20or%20Asia%2FKolkata.%20It%20sets%20the%20time%20of%20the%20countdown%20and%20calendar%20entries.&envLink=https%3A%2F%2Fgithub.com%2Fvamshisonnathi%2Fyesly%23configuration&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
 
 <sub>Tip: <b>Cmd-click</b> (Mac) or <b>Ctrl-click</b> (Windows/Linux) the button to open Vercel in a new tab and keep this page open.</sub>
 
@@ -12,7 +12,7 @@ It does RSVP only. There is no card designer.
 
 1. Click **Deploy with Vercel** above and sign in with GitHub. Vercel copies this repo into your account.
 2. On the **Neon Postgres** step, click **Create**. That's your database, on Neon's free tier. Vercel adds the connection string for you.
-3. Type an **ADMIN_PASSWORD** and click **Deploy**.
+3. Type an **ADMIN_PASSWORD**, change **APP_TIMEZONE** from `UTC` to your own zone (for example `America/Chicago`), and click **Deploy**.
 
 > **Admin sessions need no setup.** The first time the app starts it generates a random signing key for admin sessions and keeps it in your database (the `app_settings` table). If you would rather use your own key, set `AUTH_SECRET`. See [Admin session key](#admin-session-key).
 
