@@ -62,3 +62,13 @@ model RateHit {
   @@index([bucket])
   @@map("rate_hits")
 }
+
+/// Small key/value store for secrets the app generates itself (for example the
+/// admin session signing key), so a one-click deploy needs no extra setup.
+model AppSetting {
+  name      String   @id @db.VarChar(64)
+  value     String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("app_settings")
+}

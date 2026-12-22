@@ -122,3 +122,27 @@ describe("database constraints", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("session signing key", () => {
+  it("is generated once, stored in the database, and signs working sessions", async () => {
+    const { issueSession, verifySession } = await import("@/lib/auth");
+    const { token } = await issueSession();
+    expect(await verifySession(token)).toBe(true);
+    expect(await verifySession(token.slice(0, -2) + "xx")).toBe(false);
+    const rows = await db().$queryRaw<{ value: string }[]>`SELECT value FROM app_settings WHERE name = 'auth_secret'`;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.value.length).toBeGreaterThanOrEqual(64);
+    // a second session reuses the same stored secret
+    await verifySession((await issueSession()).token);
+    expect(await db().$queryRaw`SELECT 1 FROM app_settings WHERE name = 'auth_secret'`).toHaveLength(1);
+  });
+  it("a cookie from a different secret is rejected", async () => {
+    const { SignJWT } = await import("jose");
+    const { verifySession } = await import("@/lib/auth");
+    const forged = await new SignJWT({ role: "admin" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setExpirationTime("1h")
+      .sign(new TextEncoder().encode("a-secret-the-attacker-made-up-0123456789"));
+    expect(await verifySession(forged)).toBe(false);
+  });
+});

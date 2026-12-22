@@ -14,6 +14,8 @@ It does RSVP only. There is no card designer.
 2. On the **Neon Postgres** step, click **Create**. That's your database, on Neon's free tier. Vercel adds the connection string for you.
 3. Type an **ADMIN_PASSWORD** and click **Deploy**.
 
+> **Admin sessions need no setup.** The first time the app starts it generates a random signing key for admin sessions and keeps it in your database (the `app_settings` table). If you would rather use your own key, set `AUTH_SECRET`. See [Admin session key](#admin-session-key).
+
 The build creates the tables on its own (`prisma migrate deploy`). When it finishes, open `https://<your-project>.vercel.app/admin`, sign in, and make your first invitation.
 
 > **Vercel asks "Import Git Repository" after you sign in?** That's Vercel's sign-in flow forgetting where you came from, usually the first time you create an account. Come back to this page and click **Deploy with Vercel** again. Now that you're signed in, it goes straight to the yesly setup.
@@ -47,7 +49,7 @@ Then open http://localhost:3000/admin. Postgres runs in the same compose file, a
 
 ## Configuration
 
-Only two variables are required, and `AUTH_SECRET` is recommended. See [`.env.example`](.env.example) for the full list.
+Only two variables are required. See [`.env.example`](.env.example) for the full list.
 
 | Variable | Required | What it does |
 |---|---|---|
@@ -59,11 +61,27 @@ Only two variables are required, and `AUTH_SECRET` is recommended. See [`.env.ex
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | | Turns on a WhatsApp ping to the host for the first 10 replies ([Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api)). |
 | `DEFAULT_COUNTRY_CODE` | | Country code added to host phone numbers entered without one. Default `1`. |
 | `WHATSAPP_TEMPLATE` | | An approved template with 4 body params (title, guest, answer, headcount). Without one, WhatsApp only delivers to hosts who messaged your number in the last 24 h. |
-| `AUTH_SECRET` | recommended | 32+ random characters (`openssl rand -base64 32`) that sign admin sessions. Without it, the key is derived from `ADMIN_PASSWORD`. Changing it signs everyone out. |
+| `AUTH_SECRET` | | Your own admin session signing key (32+ random characters, `openssl rand -base64 32`). **Optional**: if unset, the app generates one and stores it in the database. See [Admin session key](#admin-session-key). |
 | `TRUSTED_PROXY_HOPS` | | Self-hosting only. How many reverse proxies sit in front of the app (default `1`). Rate limits use the client IP that many entries from the right of `x-forwarded-for`. Vercel needs nothing. |
 | `CRON_SECRET` | | Turns on the daily digest (`vercel.json` cron) that covers replies after the first 10. |
 
 To change a variable on Vercel, go to Project → Settings → Environment Variables, then redeploy.
+
+### Admin session key
+
+Admin sessions are signed cookies, so the app needs a secret key to sign them. You don't have to provide one:
+
+| Setup | Key used | Signs everyone out when |
+|---|---|---|
+| `AUTH_SECRET` **not set** (default) | A random 48-byte secret generated on first start and stored in the `app_settings` table, mixed with `ADMIN_PASSWORD`. | You change `ADMIN_PASSWORD`, or delete the `auth_secret` row. |
+| `AUTH_SECRET` **set** | A hash of your value. The database is not used. | You change `AUTH_SECRET`. |
+
+When to set your own `AUTH_SECRET`:
+- you want the key kept outside the database, for example so a database backup or read-only database access can't be used to forge a login;
+- you run several environments (preview and production) and want each to have its own key;
+- you want one command that signs every admin out: change the value and redeploy.
+
+To set it, generate a value with `openssl rand -base64 32`, add it as `AUTH_SECRET` (Vercel: Project → Settings → Environment Variables, then redeploy; Docker: `AUTH_SECRET=... docker compose up -d`). The generated database key stays unused but harmless.
 
 ## Local development
 
@@ -93,7 +111,7 @@ GitHub Actions runs lint, typecheck, migrations, the tests and `npm audit` on ev
   - The public write has a per-IP rate limit of 40 writes / 10 min, stored in Postgres so every serverless instance shares it.
   - A second reply under an existing guest's name is refused (409) unless it carries that reply's edit token, so nobody can read or overwrite another guest's reply by typing their name.
   - A unique expression index on `(invitation_id, lower(guest_name), coalesce(guest_phone,''))` settles two taps that land in the same millisecond.
-- **Admin login:** wrong passwords (cookie login and `Authorization: Bearer` alike) are capped at 10 per IP and 100 in total per 10 minutes. Correct passwords are never throttled. Sessions last 7 days.
+- **Admin login:** wrong passwords (cookie login and `Authorization: Bearer` alike) are capped at 10 per IP and 100 in total per 10 minutes. Correct passwords are never throttled. Sessions last 7 days, and the signing key is described under [Admin session key](#admin-session-key).
 - **Input checks:** the reply-by date must be on or before the event date, and a host phone needs 7 to 15 digits. Postgres `CHECK` constraints also limit `status` and `response` to known values and keep `headcount` at 0 or more.
 - **Security headers:** every response sends `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS and a minimal CSP that blocks framing, plugins and `<base>` changes. It is not a script CSP, because Next injects inline scripts.
 - **Client IP for rate limits:** on Vercel it comes from the platform. Elsewhere it is the `x-forwarded-for` entry `TRUSTED_PROXY_HOPS` from the right. With no proxy at all, a client can spoof the header, which only weakens the per-IP spam limit. The failed-login cap also has a global counter, so it holds either way.

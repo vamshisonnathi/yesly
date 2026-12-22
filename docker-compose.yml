@@ -25,7 +25,8 @@ services:
     environment:
       DATABASE_URL: postgresql://yesly:yesly@db:5432/yesly
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD, e.g. ADMIN_PASSWORD=secret123 docker compose up -d}
-      # Random 32+ chars: openssl rand -base64 32. Without it, session keys derive from ADMIN_PASSWORD.
+      # Optional. Without it the app generates a session key and stores it in the database.
+      # To use your own: AUTH_SECRET=$(openssl rand -base64 32)
       AUTH_SECRET: ${AUTH_SECRET:-}
       # Reverse proxies in front of the app (picks the client IP from x-forwarded-for). 0 = none.
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
